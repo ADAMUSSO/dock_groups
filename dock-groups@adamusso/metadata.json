@@ -1,8 +1,11 @@
 {
-  "uuid": "dock-groups@adam",
+  "uuid": "dock-groups@adamusso",
   "name": "Dock Groups",
   "description": "Group dock applications into folders with animated opening and closing.",
-  "shell-version": ["48", "49", "50"],
+  "shell-version": [
+    "50"
+  ],
   "settings-schema": "org.gnome.shell.extensions.dock-groups",
+  "url": "https://github.com/ADAMUSSO/dock_groups",
   "version-name": "1.0"
 }

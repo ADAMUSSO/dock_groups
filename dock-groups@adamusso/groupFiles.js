@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Generates the .desktop launchers and composite icons that represent
 // groups in the dock. Each group becomes a pseudo-application
 // "dock-group-<id>.desktop" which the extension intercepts on activation.
@@ -40,15 +42,12 @@ function readText(path) {
     }
 }
 
-let _iconTheme = null;
-
-function iconPathFor(gicon, size) {
+function iconPathFor(iconTheme, gicon, size) {
     if (!gicon)
         return null;
     if (gicon instanceof Gio.FileIcon)
         return gicon.get_file().get_path();
-    _iconTheme ??= new St.IconTheme();
-    const info = _iconTheme.lookup_by_gicon(gicon, size, St.IconLookupFlags.FORCE_SIZE);
+    const info = iconTheme.lookup_by_gicon(gicon, size, St.IconLookupFlags.FORCE_SIZE);
     return info?.get_filename() ?? null;
 }
 
@@ -85,16 +84,18 @@ function escapeDesktopValue(str) {
 /**
  * Writes the launcher and icon for a group. Returns true when the
  * .desktop file changed (so the dock should refresh its icon).
+ *
+ * @param {St.IconTheme} iconTheme - shared by all groups of one sync
  */
-export function writeGroup(extensionPath, uuid, group, lookupApp) {
+export function writeGroup(extensionPath, uuid, group, lookupApp, iconTheme) {
     GLib.mkdir_with_parents(appsDir(), 0o755);
     GLib.mkdir_with_parents(iconsDir(), 0o755);
 
     const iconPaths = group.apps
         .map(id => lookupApp(id))
         .filter(app => app)
-        .map(app => iconPathFor(app.get_icon(), 128) ??
-            iconPathFor(new Gio.ThemedIcon({name: 'application-x-executable'}), 128))
+        .map(app => iconPathFor(iconTheme, app.get_icon(), 128) ??
+            iconPathFor(iconTheme, new Gio.ThemedIcon({name: 'application-x-executable'}), 128))
         .filter(p => p);
 
     const key = hash(`${iconPaths.join('|')}#v2`);

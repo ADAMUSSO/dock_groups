@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Preferences: create and edit groups, popup look and animation.
+
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';

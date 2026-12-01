@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Dock Groups: folders of applications in the dock.
 //
 // Every group is represented by a generated launcher "dock-group-<id>.desktop"
@@ -8,6 +10,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -77,7 +80,8 @@ export default class DockGroupsExtension extends Extension {
         this._appSystem.connectObject('installed-changed', () => this._refreshDockIcons(), this);
 
         // The icon theme may have changed since the icons were rendered.
-        this._sync();
+        // Deferred, so enabling (e.g. after unlocking) does no file IO.
+        this._queueSync();
     }
 
     disable() {
@@ -299,13 +303,14 @@ export default class DockGroupsExtension extends Extension {
         let favorites = this._shellSettings.get_strv('favorite-apps');
         const origFavorites = favorites.join('\n');
         const lookup = id => this._appSystem.lookup_app(id);
+        const iconTheme = groups.length > 0 ? new St.IconTheme() : null;
 
         const allMembers = new Set(groups.flatMap(g => g.apps));
         const newState = {};
 
         for (const group of groups) {
             try {
-                if (Files.writeGroup(this.path, this.uuid, group, lookup))
+                if (Files.writeGroup(this.path, this.uuid, group, lookup, iconTheme))
                     this._pendingIconRefresh.add(group.id);
             } catch (e) {
                 console.error(`[dock-groups] failed to write group ${group.id}: ${e}`);

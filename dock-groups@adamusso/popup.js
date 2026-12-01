@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // The animated popup that shows the applications of a group, anchored
 // to the group's icon in the dock.
 
